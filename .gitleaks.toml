@@ -4,3 +4,17 @@
 # false positives.
 [extend]
 useDefault = true
+
+[[allowlists]]
+description = "generic-api-key false positive: README test-table prose"
+# README.md:167 in commit 4659bb2 reads "Unicode key order, invalid/empty
+# input rejection" (describing test/02-canonicalize.bats coverage). The
+# default generic-api-key regex pattern-matches "key ... invalid/empty"
+# as if it were a credential; it is ordinary documentation prose, not a
+# secret. Scoped to this one historical commit, this one file, and this
+# exact matched text so it cannot mask an unrelated future finding.
+# (Per-finding fingerprint allowlisting needs --gitleaks-ignore-path,
+# which the generator-managed gitleaks-ci.yml does not pass.)
+commits = ["4659bb210657fad8ebf7635e9f60e334fac10080"]
+paths = ['''README\.md''']
+regexes = ['''key order, invalid/empty''']
