@@ -9,6 +9,29 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.9] - 2026-12-07
+
+### Fixed
+
+- `Dockerfile`: stop pinning `musl`/`musl-utils` 1.2.6-r6 from Alpine
+  edge. The pin targeted an exact edge-repo version that edge has since
+  moved past (it keeps no old package builds), which broke the build
+  with an unresolvable `apk` package conflict. Alpine 3.24's stable repo
+  now ships the CVE-2026-107891 fix natively at `musl 1.2.6-r3`
+  (confirmed against `secdb.alpinelinux.org/v3.24/main.json`), so the
+  existing `apk upgrade --no-cache` already installs the patched
+  version and the edge workaround is no longer needed.
+
+### Security
+
+- `.scoutignore` (new): suppress two Docker Scout findings confirmed as
+  false positives against Alpine's own vulnerability database —
+  CVE-2026-107891 (musl 1.2.6-r3) and CVE-2026-140044 (busybox
+  1.37.0-r32). Scout's advisory feed names a "fixed version" that
+  belongs to Alpine edge's own, independently incrementing revision
+  numbering for the same upstream fix, not evidence that the installed
+  3.24-stable package lacks it.
+
 ## [1.1.8] - 2026-11-15
 
 ### Security
@@ -329,7 +352,8 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 - Integration test suite (`test/bin/canonicalize`, `test/bin/prettify`,
   `test/bin/image-structure`, `test/bin/env-metadata`).
 
-[Unreleased]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.8...HEAD
+[Unreleased]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.9...HEAD
+[1.1.9]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.8...v1.1.9
 [1.1.8]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.7...v1.1.8
 [1.1.7]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.6...v1.1.7
 [1.1.6]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.5...v1.1.6
