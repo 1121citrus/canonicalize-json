@@ -73,12 +73,13 @@ ENV INDENT=2
 # makes the build fail rather than silently ship the vulnerable base-image
 # zlib when a cached `apk upgrade` layer predates the fix.
 #
-# Alpine 3.24 has not yet published its musl CVE-2026-107891 fix.
-# Pin the patched 1.2.6-r6 packages from edge; remove this exception once
-# the same versions are available in the stable 3.24 repository.
-# The edge index fetch is retried (3 attempts, 15 s apart) because a single
-# transient CDN/TLS failure otherwise fails the whole image build; the
-# build still fails if every attempt fails or the wrong musl is installed.
+# musl CVE-2026-107891 (High) is fixed in Alpine 3.24's own stable repo as
+# of musl 1.2.6-r3 (see security.alpinelinux.org/vuln/CVE-2026-107891), so
+# a plain 'apk upgrade' against the stable repo is sufficient; no edge pin
+# is needed. (An earlier version of this Dockerfile pinned musl/musl-utils
+# 1.2.6-r6 from the edge repo because 3.24-main had not yet shipped the
+# fix; that pin broke once edge moved past 1.2.6-r6, since edge keeps no
+# old package versions.)
 #
 # sqlite-libs is removed because nothing in this image uses SQLite, and
 # Alpine 3.24 has no fix for its open High/Medium CVEs.  The base image
@@ -94,16 +95,7 @@ ARG UID=10001
 SHELL ["/bin/ash", "-o", "errexit", "-o", "pipefail", "-c"]
 RUN apk upgrade --no-cache \
     && apk add --no-cache "jq=1.8.2-r0" "zlib>=1.4-r0" \
-    && for attempt in 1 2 3; do \
-           apk add --no-cache \
-               --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main \
-               "musl=1.2.6-r6" "musl-utils=1.2.6-r6" \
-           && break; \
-           [ "${attempt}" -lt 3 ] || exit 1; \
-           echo "edge musl install failed (attempt ${attempt}/3)" >&2; \
-           sleep 15; \
-       done \
-    && apk info -v --installed musl | grep -qxF 'musl-1.2.6-r6' \
+    && apk info -v --installed musl | grep -qxF 'musl-1.2.6-r3' \
     && apk info --depends .python-rundeps \
         | grep '^so:' \
         | grep -v '^so:libsqlite3\.' \
