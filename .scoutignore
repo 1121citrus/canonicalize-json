@@ -1,0 +1,23 @@
+# Docker Scout ignore list for canonicalize-json.
+#
+# One CVE/GHSA id per line (trailing comments after '#' are stripped).
+# A listed id does not gate the build (Stage 4c) even if Scout reports it
+# as HIGH/CRITICAL. Documented in SECURITY.md under "Base image CVEs"
+# (see bats-kcov's SECURITY.md for the pattern, if this repo has no such
+# section yet).
+#
+# Both entries below are false positives: Docker Scout's feed reports a
+# generic "fixed version" that does not account for Alpine's backported
+# security-fix versioning. Alpine's own authoritative secdb
+# (https://secdb.alpinelinux.org/v3.24/main.json) lists the fix landing in
+# the exact version installed in this image; verified directly against
+# that JSON on 2026-12-07.
+
+# musl 1.2.6-r3 (installed) carries the CVE-2026-107891 fix per Alpine's
+# secdb ("1.2.6-r3": ["CVE-2026-107891"]) even though Scout's advisory page
+# names 1.2.6-r6 as the fixed version (that is edge's unrelated numbering).
+CVE-2026-107891
+
+# busybox 1.37.0-r32 (installed) carries the CVE-2026-140044 fix per
+# Alpine's secdb ("1.37.0-r32": ["CVE-2026-140044"]).
+CVE-2026-140044

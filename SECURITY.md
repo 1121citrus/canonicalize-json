@@ -21,11 +21,13 @@ The image is built with defence-in-depth from the ground up:
 
 ## Current Vulnerability Status
 
-Scanned **2026-11-15** during the local `./build` pipeline.
+Scanned **2026-12-07** during the local `./build` pipeline.
 
 - Trivy: no findings.
 - Grype: one unignored LOW finding, CVE-2026-103995 in Python 3.15.2.
-- Docker Scout: no vulnerable packages.
+- Docker Scout: two HIGH findings, both reviewed false positives
+  (CVE-2026-107891, CVE-2026-140044 — see below), suppressed in
+  `.scoutignore`.
 - No unignored CRITICAL or HIGH findings. Two MEDIUM findings remain
   suppressed because no safe fix is available in the pinned stable base:
   Python CVE-2026-116566 and BusyBox CVE-2025-60876.
@@ -166,16 +168,29 @@ Alpine 3.24.  Nothing in this image uses SQLite, so the final stage
 removes `sqlite-libs` and Python's `sqlite3` module instead of
 suppressing them.
 
-Alpine 3.24 has not yet published the musl CVE-2026-107891 (HIGH) fix.
-The final image pins `musl` and `musl-utils` 1.2.6-r6 from Alpine edge.
-Remove these pins after Alpine publishes the same package versions in the
-stable 3.24 repository.
+musl CVE-2026-107891 (HIGH) is fixed in Alpine 3.24's own stable repo as
+of musl 1.2.6-r3 (see `secdb.alpinelinux.org/v3.24/main.json`), so no edge
+pin is needed; `apk upgrade --no-cache` against the stable repo installs
+the fixed version directly. (An earlier revision of this image pinned
+`musl`/`musl-utils` 1.2.6-r6 from Alpine edge because 3.24-main had not
+yet shipped the fix; that pin broke once edge moved past 1.2.6-r6, since
+edge keeps no old package versions.) Docker Scout still reports this CVE
+as unfixed — its advisory page names edge's `1.2.6-r6` as "the fixed
+version", which is edge's own independently incrementing revision
+numbering for the same upstream fix, not evidence that 3.24's `1.2.6-r3`
+lacks the backport. This is a reviewed false positive, suppressed in
+`.scoutignore`.
 
 BusyBox CVE-2025-60876 (MEDIUM) remains in `busybox`, `busybox-binsh`, and
-`ssl_client` 1.37.0-r31. It is suppressed in `.grype.yaml` because Alpine
+`ssl_client` 1.37.0-r32. It is suppressed in `.grype.yaml` because Alpine
 3.24 has no fix. Alpine edge's BusyBox 1.38.0-r8 introduces three High
 Grype findings, so the image retains the stable BusyBox packages until a
 safe patched release is available.
+
+Separately, Docker Scout reports BusyBox CVE-2026-140044 (HIGH) as unfixed
+in the installed `busybox 1.37.0-r32`. Alpine's own secdb lists the fix
+landing in that exact version (`"1.37.0-r32": ["CVE-2026-140044"]`), so
+this is also a reviewed false positive, suppressed in `.scoutignore`.
 
 The Alpine minor bump to 3.24 (alongside the Python base-image bump above)
 resolved CVE-2025-70873 (`sqlite-libs`, HIGH) and two newly surfaced HIGH
