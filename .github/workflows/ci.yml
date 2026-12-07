@@ -19,6 +19,12 @@ jobs:
     uses: 1121citrus/shared-github-workflows/.github/workflows/pipeline.yml@v1
     with:
       image: 1121citrus/canonicalize-json
-      test-mode: run-all
-      test-run-all-cmd: ./test/run-all-tests
+      test-mode: bats-docker-cli
+      test-bats-files: |
+        test/01-build.bats
+        test/02-canonicalize.bats
+        test/03-prettify.bats
+        test/04-image-metadata.bats
+        test/05-fix-regressions.bats
+      test-extra-packages: jq
     secrets: inherit

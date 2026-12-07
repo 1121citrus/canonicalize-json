@@ -18,13 +18,13 @@ Include:
 
    ```bash
    ./build
-   bash test/run-all-tests
+   ./test/run-all
    ```
 
 4. Run shellcheck locally on any shell files you changed:
 
    ```bash
-   shellcheck -x src/canonicalize-json build test/run-all-tests
+   shellcheck -x src/canonicalize-json build
    ```
 
 5. Run hadolint if you changed the Dockerfile:

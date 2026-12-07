@@ -44,7 +44,7 @@ Validates Dockerfile and shell scripts before building.
    - Checks for best practices and anti-patterns
 
 3. **Lint shell scripts with shellcheck**
-   - Targets: `src/canonicalize-json`, `build`, `test/run-all-tests`
+   - Targets: `src/canonicalize-json`, `build`
    - Enables dependency resolution (`-x` flag)
 
 ---
@@ -95,9 +95,9 @@ Runs integration test suite against built image.
 2. **Load image**
 
 3. **Run test suite**
-   - Executes `test/run-all-tests`
+   - Executes `test/run-all` (bats suite, in a Docker-run bats/bats container)
    - **Environment:** `TAG` set to the version produced by the build stage (e.g., `1.2.3`, `main`, `staging`)
-   - Uses bash explicitly (`bash test/run-all-tests`)
+   - Invoked directly as `./test/run-all`
    - **Note:** Uses version-specific tag instead of `:latest` since `:latest` may not exist locally during PR testing
 
 ---
@@ -322,7 +322,7 @@ The workflow demonstrates least-privilege permissions:
 
 ### Test Failures
 
-- Examine `test/run-all-tests` output for specific assertions
+- Examine `test/run-all` output for specific assertions
 - Verify test fixtures in `test/` are present
 - Check environment variables and TAG setting
 
@@ -350,4 +350,4 @@ The workflow demonstrates least-privilege permissions:
 - `Dockerfile` — Container build definition
 - `src/canonicalize-json` — Entrypoint shell script
 - `build` — Local build and test orchestration script
-- `test/run-all-tests` — Integration test suite runner
+- `test/run-all` — Generated bats-suite runner (see `src/build/generate` in the main repo)

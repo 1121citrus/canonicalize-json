@@ -156,17 +156,18 @@ All tests require a built Docker image. Build first, then run:
 
 ```bash
 ./build
-bash test/run-all-tests
+./test/run-all
 ```
 
 Individual test files can also be run directly:
 
 | Test file | What it validates |
 | --- | --- |
-| `test/bin/canonicalize` | Key sorting, primitives, arrays, scalars, deep nesting, Unicode key order, invalid/empty input rejection |
-| `test/bin/prettify` | `PRETTIFY`/`PRETTY_PRINT` env vars, `INDENT` values 0–7, default compact output |
-| `test/bin/image-structure` | Non-root user, installed binaries (`python3`, `jq`), nologin shell, `jcs` module |
-| `test/bin/env-metadata` | Build-time `APP_*` env vars and OCI labels |
+| `test/01-build.bats` | Build script CLI option coverage |
+| `test/02-canonicalize.bats` | Key sorting, primitives, arrays, scalars, deep nesting, Unicode key order, invalid/empty input rejection |
+| `test/03-prettify.bats` | `PRETTIFY`/`PRETTY_PRINT` env vars, `INDENT` values 0–7, default compact output |
+| `test/04-image-metadata.bats` | OCI image labels and build-arg wiring (static Dockerfile analysis) |
+| `test/05-fix-regressions.bats` | Regression checks for bug-fix commits |
 
 ## CI/CD
 
@@ -177,7 +178,7 @@ requests.  The pipeline is defined in [`.github/workflows/ci.yml`](.github/workf
 | --- | --- |
 | **lint** | hadolint on Dockerfile; shellcheck on all shell scripts and tests |
 | **build** | Builds the Docker image and uploads it as a workflow artifact |
-| **test** | Downloads the artifact and runs `test/run-all-tests` |
+| **test** | Downloads the artifact and runs `test/run-all` |
 | **scan** | Trivy vulnerability scan — fails on fixable HIGH/CRITICAL CVEs |
 | **push** | Multi-platform build + push to Docker Hub (version tags, `main`/`master`, and `staging` only) |
 
