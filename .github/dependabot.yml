@@ -29,10 +29,11 @@ updates:
   # line.  When Dependabot proposes a bump, also update the pip ecosystem
   # entry's Alpine version comment if the Alpine component changes.
   #
-  # Pre-release Python versions (alpha, beta, RC) are excluded: they are not
-  # production-ready and introduce an unknown CVE surface.  Dependabot Docker
-  # does not support semver pre-release filtering natively, so the known
-  # pre-release minor versions are listed explicitly and updated as needed.
+  # Python takes patch updates only (3.15.x). A new minor version (3.16) is
+  # a deliberate change made by hand, once a stable image exists. Ignoring
+  # minor and major updates also excludes every pre-release of the next
+  # minor version (3.16.0a1-alpine3.24, for example), which a version
+  # wildcard such as "3.15.0b*" never matched against the -alpine tags.
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -45,7 +46,9 @@ updates:
       - "docker"
     ignore:
       - dependency-name: "python"
-        versions: ["3.15.0a*", "3.15.0b*", "3.15.0rc*"]
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
 
   # ── Python (pip) ────────────────────────────────────────────────────────────
   # Keeps requirements.txt dependencies up to date.

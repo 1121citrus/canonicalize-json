@@ -9,6 +9,13 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `.github/dependabot.yml`: the Python base image takes patch updates
+  only. Minor and major updates are ignored by update type, which also
+  excludes pre-releases of the next minor version. The old version
+  wildcards (`3.15.0a*` and others) never matched the `-alpine` tags.
+
 ## [1.2.0] - 2026-12-08
 
 ### Changed
