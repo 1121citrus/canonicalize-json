@@ -9,6 +9,6 @@
 #   pip download --no-deps jcs==<new-version>
 #   pip hash jcs-<new-version>*.whl jcs-<new-version>.tar.gz
 
-jcs==0.2.1 \
-    --hash=sha256:e23a3e1de60f832d33cd811bb9c3b3be79219cdf95f63b88f0972732c3fa8476 \
-    --hash=sha256:9f20360b2f3b0a410d65493b448f96306d80e37fb46283f3f4aa5db2c7c1472b
+jcs==0.3.0 \
+    --hash=sha256:92fecdd084a3e2cf896d11fdd5e2c52b6b86996061a3455fb3a4885cf651c6d6 \
+    --hash=sha256:c8e0113e717873f22ea7090cf877eed45a8715997eedc60c18ff789a3e89106d
