@@ -155,6 +155,10 @@ The build will:
    vulnerability reported by any of them fails the build, after all
    three have reported. Trivy reports only vulnerabilities that have a
    fix; `.grype.yaml` lists the findings Grype accepts.
+5. Fail while this repository has an open Dependabot pull request, as
+   CI does: apply the update, or close the pull request when it is
+   superseded or declined. The check asks `api.github.com`, with
+   `GH_TOKEN` when it is set.
 
 The stages run in a toolchain container, so the host needs no other
 tools. Docker Scout runs on the host afterwards, because it needs the

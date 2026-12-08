@@ -14,13 +14,16 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - `build`: replaced the generated build script with the vendored citrus
-  build library 1.4.0 (`lib/citrus-build/`, copied from
+  build library 1.6.0 (`lib/citrus-build/`, copied from
   shared-github-workflows) and its settings file, `build.conf`. The
   build now runs in a pinned toolchain container, so the host needs
   only Docker and Bash 3.2 or later. Docker Scout runs on the host after
   the container, and is skipped when its CLI plugin is not installed.
+- `build` and CI: an open Dependabot pull request now fails the build
+  and the CI scan gate. Apply the update, or close the pull request
+  when it is superseded or declined.
 - CI: the shared pipeline (`pipeline.yml@v1`, now shared-github-workflows
-  1.4.0) gates on Grype and Docker Scout as well as Trivy.
+  1.6.0) gates on Grype and Docker Scout as well as Trivy.
 - `Dockerfile`: `USER 10001` (the `UID` build argument's default)
   replaces the account name, for hadolint v2.15.0's DL3066. The image
   runs as the same user as before.
