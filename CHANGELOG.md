@@ -9,17 +9,30 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-08
+
 ### Changed
 
 - `build`: replaced the generated build script with the vendored citrus
-  build library (`lib/citrus-build/`, copied from shared-github-workflows)
-  and its settings file, `build.conf`. The build now runs in a pinned
-  toolchain container, so the host needs only Docker and Bash 3.2 or
-  later. Docker Scout runs on the host after the container, and is
-  skipped when its CLI plugin is not installed.
-- `README.md`: the Building section describes the library, and the
-  Grype and Docker Scout scans that already gated the build.
+  build library 1.4.0 (`lib/citrus-build/`, copied from
+  shared-github-workflows) and its settings file, `build.conf`. The
+  build now runs in a pinned toolchain container, so the host needs
+  only Docker and Bash 3.2 or later. Docker Scout runs on the host after
+  the container, and is skipped when its CLI plugin is not installed.
+- CI: the shared pipeline (`pipeline.yml@v1`, now shared-github-workflows
+  1.4.0) gates on Grype and Docker Scout as well as Trivy.
+- `Dockerfile`: `USER 10001` (the `UID` build argument's default)
+  replaces the account name, for hadolint v2.15.0's DL3066. The image
+  runs as the same user as before.
+- `README.md`: the Building section describes the library and all
+  three gating scanners.
 - `.gitignore`: stop ignoring `lib/citrus-build/`.
+
+### Fixed
+
+- `build`: Grype now fails the build on a HIGH or CRITICAL finding.
+  The old build labeled Grype "gating" but never passed `--fail-on`
+  or checked its exit status, so a Grype finding never failed it.
 
 ### Removed
 
@@ -372,7 +385,8 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 - Integration test suite (`test/bin/canonicalize`, `test/bin/prettify`,
   `test/bin/image-structure`, `test/bin/env-metadata`).
 
-[Unreleased]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.9...HEAD
+[Unreleased]: https://github.com/1121citrus/canonicalize-json/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.9...v1.2.0
 [1.1.9]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.8...v1.1.9
 [1.1.8]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.7...v1.1.8
 [1.1.7]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.6...v1.1.7
