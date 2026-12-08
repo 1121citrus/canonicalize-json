@@ -14,7 +14,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+# The vendored citrus build library lives in lib/citrus-build/.
+/lib/*
+!/lib/citrus-build/
 lib64/
 parts/
 sdist/

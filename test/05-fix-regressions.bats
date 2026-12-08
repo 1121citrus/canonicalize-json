@@ -6,25 +6,9 @@
 
 setup() {
     REPO_ROOT="${BATS_TEST_DIRNAME}/.."
-    BUILD_SCRIPT="${REPO_ROOT}/build"
     DOCKERFILE="${REPO_ROOT}/Dockerfile"
     GRYPE_CONFIG="${REPO_ROOT}/.grype.yaml"
     DIVE_CONFIG="${REPO_ROOT}/.dive-ci"
-}
-
-@test "build _timed tolerates watcher wait under set -e" {
-    run grep -F 'wait "${_watcher}" 2>/dev/null || true' "${BUILD_SCRIPT}"
-    [ "$status" -eq 0 ]
-}
-
-@test "build validates required values for version platform and registry" {
-    run grep -F '_require_value "$1" "${2:-}"' "${BUILD_SCRIPT}"
-    [ "$status" -eq 0 ]
-}
-
-@test "build loads grype config when .grype.yaml exists" {
-    run grep -F '_grype_cfg=(--config /.grype.yaml)' "${BUILD_SCRIPT}"
-    [ "$status" -eq 0 ]
 }
 
 @test ".grype.yaml gates failures at high severity" {

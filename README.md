@@ -122,33 +122,47 @@ AFTER: }
 
 ## Building
 
-BuildKit is required because the Dockerfile uses cache and bind mounts
-during dependency installation (enabled automatically when using
-`docker buildx`).
+You need Docker and Bash (any version from 3.2, the macOS default).
+`./build` runs a local equivalent of CI: it lints, builds, tests, and
+scans the image. It does not publish anything.
 
 ```bash
-./build --version x.y.z
+./build                      # image tagged dev-<git-short-sha>
+./build --version x.y.z      # image tagged x.y.z
+./build --dry-run            # print every command without running it
+./build --help               # every option
 ```
 
-To build and push to Docker Hub (multi-platform `linux/amd64` + `linux/arm64`):
+`./build` and the files in `lib/citrus-build/` are the vendored citrus
+build library, copied from
+[shared-github-workflows](https://github.com/1121citrus/shared-github-workflows).
+Do not edit them: change [`build.conf`](build.conf), this repository's
+settings, instead. [`lib/citrus-build/README.md`](lib/citrus-build/README.md)
+describes every setting and option.
 
-```bash
-./build --push --version x.y.z
-```
+The build will:
 
-The build script will:
+1. Lint the Dockerfile with [hadolint](https://github.com/hadolint/hadolint),
+   the shell scripts with [ShellCheck](https://github.com/koalaman/shellcheck),
+   and the Markdown files with markdownlint.
+2. Build the image for the host platform into the local Docker daemon,
+   tagged `1121citrus/canonicalize-json:VERSION` and `:latest` (and
+   `:dev-latest` for a build without `--version`).
+3. Run `test/run-all` against the image.
+4. Scan the image with [Trivy](https://github.com/aquasecurity/trivy),
+   [Grype](https://github.com/anchore/grype), and
+   [Docker Scout](https://docs.docker.com/scout/). A HIGH or CRITICAL
+   vulnerability reported by any of them fails the build, after all
+   three have reported. Trivy reports only vulnerabilities that have a
+   fix; `.grype.yaml` lists the findings Grype accepts.
 
-1. Lint the Dockerfile with [hadolint](https://github.com/hadolint/hadolint) and
-   all shell scripts with [shellcheck](https://github.com/koalaman/shellcheck).
-2. Build the image locally and tag it as `1121citrus/canonicalize-json:VERSION`.
-   The `:latest` tag is **not** applied for development builds (when `--version`
-   is not specified) to avoid overwriting a production tag in the local Docker
-   daemon.
-3. Run the integration test suite against the locally built image.
-4. Scan with [Trivy](https://github.com/aquasecurity/trivy) — exits non-zero if
-   any fixable HIGH or CRITICAL CVEs are found.
-5. Optionally push a multi-platform image to Docker Hub when `--push` is given,
-   including SBOM and provenance attestations.
+The stages run in a toolchain container, so the host needs no other
+tools. Docker Scout runs on the host afterwards, because it needs the
+Scout CLI plugin and your Docker login; without the plugin, Scout is
+reported as skipped and the build goes on.
+
+Images are published by the CI pipeline for version tags (see
+[Tagging strategy](#tagging-strategy)), never by `./build`.
 
 ## Testing
 

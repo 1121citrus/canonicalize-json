@@ -9,6 +9,26 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `build`: replaced the generated build script with the vendored citrus
+  build library (`lib/citrus-build/`, copied from shared-github-workflows)
+  and its settings file, `build.conf`. The build now runs in a pinned
+  toolchain container, so the host needs only Docker and Bash 3.2 or
+  later. Docker Scout runs on the host after the container, and is
+  skipped when its CLI plugin is not installed.
+- `README.md`: the Building section describes the library, and the
+  Grype and Docker Scout scans that already gated the build.
+- `.gitignore`: stop ignoring `lib/citrus-build/`.
+
+### Removed
+
+- `build --push`, `--platform`, `--no-sbom`, and `--no-provenance`.
+  `./build` never publishes; the CI pipeline publishes version tags.
+- Three tests in `test/05-fix-regressions.bats` that searched the old
+  build script's text. The library's own test suite covers the
+  behaviors they guarded.
+
 ## [1.1.9] - 2026-12-07
 
 ### Fixed
