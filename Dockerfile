@@ -116,7 +116,9 @@ WORKDIR ${__1121CITRUS_APP_DIR}
 ENV PATH=${__1121CITRUS_APP_DIR}/bin/:${PATH}
 
 # Switch to the non-privileged user to run the application.
-USER canonicalize-json
+# Numeric uid (the ARG UID default) so a runtime can verify the user is
+# not root without reading /etc/passwd (hadolint DL3066).
+USER 10001
 
 # Copy the source code into the container.
 COPY --chmod=755 ./src/canonicalize_json.py .
