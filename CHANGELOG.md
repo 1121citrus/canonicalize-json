@@ -9,6 +9,8 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-08
+
 ### Changed
 
 - `requirements.txt`: jcs 0.3.0 (from 0.2.1). Its hashes were checked
@@ -406,7 +408,8 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 - Integration test suite (`test/bin/canonicalize`, `test/bin/prettify`,
   `test/bin/image-structure`, `test/bin/env-metadata`).
 
-[Unreleased]: https://github.com/1121citrus/canonicalize-json/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/1121citrus/canonicalize-json/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/1121citrus/canonicalize-json/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.9...v1.2.0
 [1.1.9]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.8...v1.1.9
 [1.1.8]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.7...v1.1.8
