@@ -11,6 +11,17 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- `requirements.txt`: jcs 0.3.0 (from 0.2.1). Its hashes were checked
+  against PyPI.
+- An integer that no IEEE 754 double represents without loss, such as
+  `9007199254740993`, is now an error instead of being silently rounded
+  to a different value. So is an integer beyond the double range, which
+  0.2.1 failed on with a Python traceback. Store such values as strings.
+- An integer literal that names a double without loss is read as that
+  double: either it equals the double exactly, or it is the double's
+  canonical form. So canonical output, such as `1152921504606847000`,
+  canonicalizes to itself. jcs 0.3.0 alone rejects it.
+- `README.md`: new "Numbers and errors" section.
 - `.github/dependabot.yml`: the Python base image takes patch updates
   only. Minor and major updates are ignored by update type, which also
   excludes pre-releases of the next minor version. The old version

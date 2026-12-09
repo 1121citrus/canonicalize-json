@@ -47,20 +47,40 @@ def _fail(message: str) -> None:
     sys_exit(1)
 
 
+def _parse_int(text: str) -> int | float:
+    """Parse a JSON integer literal as the IEEE 754 double it names.
+
+    RFC 8785 treats every JSON number as a double. A literal names a double
+    without loss when the integer equals that double exactly, or when the
+    literal is the double's canonical form (``1152921504606847000`` for
+    2**60). Such a literal is returned as the double, so canonical output
+    canonicalizes to itself. Any other integer is returned unchanged, and
+    jcs rejects it: accepting it would silently change its value.
+    """
+    value = int(text)
+    try:
+        as_double = float(value)
+    except OverflowError:
+        return value
+    if int(as_double) == value or canonicalize(as_double) == text.encode():
+        return as_double
+    return value
+
+
 def main() -> None:
     """Read JSON from stdin, canonicalize per JCS (RFC 8785), and print to stdout."""
     try:
-        data = load(stdin)
+        data = load(stdin, parse_int=_parse_int)
     except JSONDecodeError as exc:
         _fail(f"Invalid JSON input: {exc}")
 
     try:
         output = canonicalize(data).decode('utf-8')
     except (TypeError, ValueError) as exc:
-        # jcs.canonicalize raises TypeError for unsupported Python types and
-        # ValueError for numeric values not representable in JSON (e.g., NaN,
-        # Infinity).  json.load already constrains input to safe types, but we
-        # guard here in case jcs behaviour changes across versions.
+        # jcs (0.3.0 and later) raises ValueError for an integer that no
+        # double represents without loss (9007199254740993, or one beyond
+        # the double range) and for a string holding a lone surrogate
+        # ("\ud800"), and TypeError for unsupported Python types.
         _fail(f"Canonicalization failed: {exc}")
 
     print(output, flush=True)

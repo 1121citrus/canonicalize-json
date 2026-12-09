@@ -82,6 +82,28 @@ AFTER:   }
 AFTER: }
 ```
 
+### Numbers and errors
+
+RFC 8785 treats every JSON number as an IEEE 754 double, and writes it in
+the shortest form that reads back as the same double. Large integers
+follow these rules:
+
+| Input | Output | Why |
+|---|---|---|
+| `1152921504606846976` | `1152921504606847000` | The integer is exactly a double (2^60); the output is that double's canonical form |
+| `1152921504606847000` | `1152921504606847000` | The input is already the canonical form, so canonical output is stable |
+| `9007199254740993` | error | No double holds this value; the nearest one would change it |
+
+The tool exits with status 1 and writes a message that starts with
+`Canonicalization failed:` to standard error when the input holds:
+
+- An integer that no double represents without loss, or one beyond the
+  double range. To keep such a value, store it as a string.
+- A string with a lone surrogate escape, such as `"\ud800"`.
+
+Input that is not valid JSON exits with status 1 and a message that starts
+with `Invalid JSON input:`.
+
 ## Configuration
 
 | Variable | Default | Notes |

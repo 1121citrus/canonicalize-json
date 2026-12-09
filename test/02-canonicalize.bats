@@ -39,3 +39,56 @@ setup() {
     [ "${status}" -ne 0 ]
     [[ "${actual}" == *"Invalid JSON input"* ]]
 }
+
+# Canonicalize stdin with the image under test.
+# Args:
+#   $1 - JSON input
+# Returns:
+#   The image's status; canonical JSON on stdout, errors on stderr
+canonicalize() {
+    printf '%s' "$1" | docker run -i --rm -e DEBUG=false "${IMAGE}"
+}
+
+@test "an exact large integer takes its canonical double form" {
+    run canonicalize '{"n":1152921504606846976}'
+    [ "${status}" -eq 0 ]
+    [ "${output}" = '{"n":1152921504606847000}' ]
+}
+
+@test "the canonical form of a large double canonicalizes to itself" {
+    run canonicalize '{"n":1152921504606847000,"m":-1152921504606847000}'
+    [ "${status}" -eq 0 ]
+    [ "${output}" = '{"m":-1152921504606847000,"n":1152921504606847000}' ]
+}
+
+@test "canonical output canonicalizes to itself" {
+    local input='{"b":[1e21,10000000000000000000000,0.1,-0,2],"a":9007199254740992}'
+    local once twice
+    once=$(canonicalize "${input}")
+    twice=$(canonicalize "${once}")
+    echo "once:  ${once}"
+    echo "twice: ${twice}"
+    [ "${once}" = '{"a":9007199254740992,"b":[1e+21,1e+22,0.1,0,2]}' ]
+    [ "${twice}" = "${once}" ]
+}
+
+@test "rejects an integer that no double represents without loss" {
+    run canonicalize '{"n":9007199254740993}'
+    [ "${status}" -eq 1 ]
+    [[ "${output}" == "Canonicalization failed: "*9007199254740993* ]]
+    [[ "${output}" != *Traceback* ]]
+}
+
+@test "rejects an integer beyond the double range without a traceback" {
+    run canonicalize "{\"n\":1$(printf '0%.0s' $(seq 1 400))}"
+    [ "${status}" -eq 1 ]
+    [[ "${output}" == "Canonicalization failed: "*"double range"* ]]
+    [[ "${output}" != *Traceback* ]]
+}
+
+@test "rejects a string holding a lone surrogate" {
+    run canonicalize '{"s":"\ud800"}'
+    [ "${status}" -eq 1 ]
+    [[ "${output}" == "Canonicalization failed: "*surrogate* ]]
+    [[ "${output}" != *Traceback* ]]
+}
