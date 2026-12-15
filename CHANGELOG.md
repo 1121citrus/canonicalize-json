@@ -13,12 +13,13 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- `lib/citrus-build`: vendored library 1.6.3 (from 1.6.0). Off `main`,
+- `lib/citrus-build`: vendored library 1.6.4 (from 1.6.0). Off `main`,
   Stage 4d of `./build` no longer fails on an open Dependabot pull
   request whose added lines are already in the working tree, so a fix
   can be proved on `dev` before it is released; `main` and a detached
   HEAD stay strict. The refresh also takes the toolchain and Stage 4
-  changes of 1.6.1 and 1.6.2.
+  changes of 1.6.1 and 1.6.2, and a `docker-cli` pin that Alpine 3.25
+  still carries (1.6.3 pinned a version it had dropped).
 
 ## [1.3.0] - 2026-12-08
 
