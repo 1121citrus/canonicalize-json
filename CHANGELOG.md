@@ -9,6 +9,17 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-15
+
+### Changed
+
+- `lib/citrus-build`: vendored library 1.6.3 (from 1.6.0). Off `main`,
+  Stage 4d of `./build` no longer fails on an open Dependabot pull
+  request whose added lines are already in the working tree, so a fix
+  can be proved on `dev` before it is released; `main` and a detached
+  HEAD stay strict. The refresh also takes the toolchain and Stage 4
+  changes of 1.6.1 and 1.6.2.
+
 ## [1.3.0] - 2026-12-08
 
 ### Changed
@@ -408,7 +419,8 @@ This project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 - Integration test suite (`test/bin/canonicalize`, `test/bin/prettify`,
   `test/bin/image-structure`, `test/bin/env-metadata`).
 
-[Unreleased]: https://github.com/1121citrus/canonicalize-json/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/1121citrus/canonicalize-json/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/1121citrus/canonicalize-json/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/1121citrus/canonicalize-json/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.9...v1.2.0
 [1.1.9]: https://github.com/1121citrus/canonicalize-json/compare/v1.1.8...v1.1.9
