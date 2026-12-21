@@ -20,7 +20,7 @@
 # Medium).  The 3.14 line has no released fix for CVE-2026-119170.
 # CVE-2026-116566 (Medium) is fixed only in 3.16 and is suppressed in
 # .grype.yaml.
-FROM python:3.15.2-alpine3.24 AS builder
+FROM python:3.15.3-alpine3.24 AS builder
 
 # Prevents Python from writing pyc files.
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -46,7 +46,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     python -m pip install --require-hashes --no-cache-dir --prefix="/install" \
         -r requirements.txt
 
-FROM python:3.15.2-alpine3.24
+FROM python:3.15.3-alpine3.24
 
 # Prevents Python from writing pyc files.
 ENV PYTHONDONTWRITEBYTECODE=1
